@@ -107,6 +107,8 @@ function reviewPanel(tui, theme, done, s, p, { files, coverage, notes }) {
         }
         if (max) footer[0] = fg('muted', `PgUp/PgDn 长行 ${top + 1}/${max + 1} · ↑↓ 选行 · Esc 返回`);
       }
+      // Wrapped focus rows and inline drafts must not move the panel or its footer.
+      while (out.length < height - footer.length) out.push('');
       return [...out, ...footer].slice(0, height).map(clip);
     },
     handleInput(data) {

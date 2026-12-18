@@ -94,7 +94,11 @@ export function panel({ client, ref, position, status }, tui, theme, done) {
   else void load(view);
 
   function detailRows(width) {
-    if (loading) return [fg('muted', '正在核对当前版本…')];
+    if (loading) {
+      const item = selected();
+      const title = item?.title ? [fg('accent', truncateToWidth(`#${item.number}  ${item.title}`, width, '…'))] : [];
+      return [...title, fg('muted', '正在核对当前版本…')];
+    }
     if (detailError) return wrapTextWithAnsi(fg('error', detailError), width);
     if (!detail) return [];
     return detailLines(detail).flatMap((line, i) => {
@@ -143,12 +147,15 @@ export function panel({ client, ref, position, status }, tui, theme, done) {
           rows.push(active ? fg('accent', row) : row);
           rows.push(fg('muted', clip(`  ${p.stream} · ${p.why || p.state}`, left)));
         }
-        for (let i = 0; i < Math.min(height, Math.max(rows.length, right.length)); i++) {
+        // Keep the divider fixed even when the new PR's details are still loading.
+        for (let i = 0; i < height; i++) {
           const row = rows[i] || '';
           lines.push(split ? `${row}${' '.repeat(Math.max(0, left - visibleWidth(row)))} │ ${right[i] || ''}` : row);
         }
         if (listError) hint = '历史快照 · F 刷新 · Tab 切换 · Q 关闭';
       }
+      // Pi positions the custom editor by its rendered row count, including blank rows.
+      while (lines.length < h - 1) lines.push('');
       return [...lines.slice(0, Math.max(1, h - 1)), fg('muted', hint)].map(s => clip(s));
     },
     handleInput(data) {
@@ -176,7 +183,11 @@ export function panel({ client, ref, position, status }, tui, theme, done) {
       } else if (key(Key.tab)) void load(view === 'mine' ? 'inbox' : 'mine');
       else if (key('r')) void load('rereview');
       else if (selected() && !busy && !listError) {
-        if (key(Key.up) || key(Key.down)) select(index + (key(Key.up) ? -1 : 1));
+        if (key(Key.up) || key(Key.down)) {
+          const next = index + (key(Key.up) ? -1 : 1);
+          if (next < 0 || next >= list.items.length) return;
+          select(next);
+        }
         if (key(Key.enter)) {
           page = 'detail'; scroll = 0;
           if (!detail && !loading) select(index, true);

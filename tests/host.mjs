@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { discussionFixture } from './thread-fixture.mjs';
 import { authorHost } from './author-host.mjs';
 import { flows } from './flow-host.mjs';
+import { panelHost } from './panel-host.mjs';
 
 if (!process.argv[2]) throw new Error('Pass the installed Pi dist/bundle/cli.js path.');
 const parentURL = pathToFileURL(resolve(process.argv[2])).href;
@@ -21,6 +22,7 @@ try {
   const tools = new Map(), events = new Map(), commands = new Map();
   extension({ on: (k, v) => events.set(k, v), registerCommand: (k, v) => commands.set(k, v), registerTool: t => tools.set(t.name, t) });
   assert.ok(commands.has('p4pr'));
+  await panelHost(entry, mock.env);
   assert.deepEqual([...tools.keys()].sort(), ['p4pr_cl', 'p4pr_discuss', 'p4pr_draft', 'p4pr_manage', 'p4pr_query', 'p4pr_verdict']);
   const run = (name, params, ctx) => tools.get(name).execute('case', params, new AbortController().signal, undefined, ctx);
   const rpc = { mode: 'rpc', hasUI: true, ui: {} };
