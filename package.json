@@ -1,0 +1,17 @@
+{
+  "name": "pi-p4pr",
+  "version": "0.1.0",
+  "description": "Inspect P4PR queues, review Perforce diffs and discuss revisions in the Pi terminal",
+  "keywords": ["pi-package", "perforce", "p4pr"],
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "files": ["src", "skills", "README.md"],
+  "pi": { "extensions": ["./src/index.js"], "skills": ["./skills"] },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "@earendil-works/pi-ai": "*",
+    "typebox": "*"
+  },
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}

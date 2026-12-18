@@ -1,0 +1,24 @@
+# Local planning, prototypes and Pi state
+/.scratch/
+/.pi/
+
+# Credentials and workstation settings
+.env
+.env.*
+.p4config
+.p4tickets
+.p4trust
+session.json
+*.pem
+*.key
+
+# Operation logs and watch state
+*.sqlite
+*.sqlite-*
+*.log
+
+# Dependencies and generated output
+node_modules/
+coverage/
+/dist/
+*.tgz
